@@ -6,9 +6,11 @@ import random from "./random";
 import VoteScreen from "./_components/VoteScreen";
 import WaitingForVotes from "./_components/WaitingForVotes";
 import ResultsScreen from "./_components/ResultsScreen";
+import ThankYouScreen from "./_components/ThankYouScreen";
 
-type Phase = "voting" | "waiting" | "results";
+type Phase = "voting" | "waiting" | "results" | "finished";
 
+// Change to 2 for real two-player mode
 const REQUIRED_PLAYERS = 2;
 
 export default function GamePage() {
@@ -28,6 +30,7 @@ export default function GamePage() {
   const [shuffledQuestions, setShuffledQuestions] =
     useState<typeof questions>([]);
 
+  // Shuffle questions once after hydration
   useEffect(() => {
     setShuffledQuestions(random(questions));
   }, []);
@@ -48,6 +51,13 @@ export default function GamePage() {
   }
 
   function nextQuestion() {
+    const nextIndex = questionIndex + 1;
+
+    if (nextIndex >= shuffledQuestions.length) {
+      setPhase("finished");
+      return;
+    }
+
     setVotes({
       player1: 0,
       player2: 0,
@@ -55,11 +65,11 @@ export default function GamePage() {
 
     setVoteCount(0);
     setPhase("voting");
-
-    setQuestionIndex((prev) => prev + 1);
+    setQuestionIndex(nextIndex);
   }
 
-  if (!question) {
+  // Prevent rendering before question is ready
+  if (!question && phase !== "finished") {
     return (
       <div className="h-screen flex items-center justify-center">
         Loading…
@@ -88,6 +98,8 @@ export default function GamePage() {
           onNextQuestion={nextQuestion}
         />
       )}
+
+      {phase === "finished" && <ThankYouScreen />}
     </>
   );
 }
