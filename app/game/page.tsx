@@ -1,48 +1,93 @@
-import { Button } from "@/components/ui/button";
+"use client";
+
+import { useEffect, useState } from "react";
 import questions from "./questions";
 import random from "./random";
+import VoteScreen from "./_components/VoteScreen";
+import WaitingForVotes from "./_components/WaitingForVotes";
+import ResultsScreen from "./_components/ResultsScreen";
 
-export default function Home() {
-  const randomizedQuestions = random(questions);
-  const question = randomizedQuestions[0].text;
+type Phase = "voting" | "waiting" | "results";
+
+const REQUIRED_PLAYERS = 1;
+
+export default function GamePage() {
   const player1 = "Agustin";
   const player2 = "Amy";
 
-  return (
-    <div className="text-pink-500 h-screen flex flex-col">
-      <div className="flex-1 flex flex-col">
-        <div className="text-2xl text-center flex-1 flex justify-center items-end">
-          Who is most likely to...
-        </div>
-        <div className="text-center flex-2 text-xl text-black flex justify-center items-center mx-14">
-          {question}
-        </div>
-      </div>
+  const [phase, setPhase] = useState<Phase>("voting");
 
-      <div className="bg-pink-200 flex-1 flex gap-2 p-2">
-        <Button
-          variant="outline"
-          className="
-            flex-1 h-full text-lg
-            active:scale-95
-            active:bg-pink-200
-            transition
-          "
-        >
-          {player1}
-        </Button>
-        <Button
-          variant="outline"
-          className="
-            flex-1 h-full text-lg
-            active:scale-95
-            active:bg-pink-200
-            transition
-          "
-        >
-          {player2}
-        </Button>
+  const [votes, setVotes] = useState({
+    player1: 0,
+    player2: 0,
+  });
+
+  const [voteCount, setVoteCount] = useState(0);
+
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [shuffledQuestions, setShuffledQuestions] =
+    useState<typeof questions>([]);
+
+  useEffect(() => {
+    setShuffledQuestions(random(questions));
+  }, []);
+
+  const question = shuffledQuestions[questionIndex]?.text;
+
+  function submitVote(player: "player1" | "player2") {
+    setVotes((prev) => ({
+      ...prev,
+      [player]: prev[player] + 1,
+    }));
+
+    setVoteCount((prev) => {
+      const updated = prev + 1;
+      setPhase(updated === REQUIRED_PLAYERS ? "results" : "waiting");
+      return updated;
+    });
+  }
+
+  function nextQuestion() {
+    setVotes({
+      player1: 0,
+      player2: 0,
+    });
+
+    setVoteCount(0);
+    setPhase("voting");
+
+    setQuestionIndex((prev) => prev + 1);
+  }
+
+  if (!question) {
+    return (
+      <div className="h-screen flex items-center justify-center">
+        Loading…
       </div>
-    </div>
+    );
+  }
+
+  return (
+    <>
+      {phase === "voting" && (
+        <VoteScreen
+          question={question}
+          player1={player1}
+          player2={player2}
+          onVote={submitVote}
+        />
+      )}
+
+      {phase === "waiting" && <WaitingForVotes />}
+
+      {phase === "results" && (
+        <ResultsScreen
+          player1={player1}
+          player2={player2}
+          votes={votes}
+          onNextQuestion={nextQuestion}
+        />
+      )}
+    </>
   );
 }
