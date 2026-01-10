@@ -11,7 +11,7 @@ import ThankYouScreen from "./_components/ThankYouScreen";
 type Phase = "voting" | "waiting" | "results" | "finished";
 
 // Change to 2 for real two-player mode
-const REQUIRED_PLAYERS = 2;
+const REQUIRED_PLAYERS = 1;
 
 export default function GamePage() {
   const player1 = "Agustin";
