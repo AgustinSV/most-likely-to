@@ -9,7 +9,7 @@ import ResultsScreen from "./_components/ResultsScreen";
 
 type Phase = "voting" | "waiting" | "results";
 
-const REQUIRED_PLAYERS = 1;
+const REQUIRED_PLAYERS = 2;
 
 export default function GamePage() {
   const player1 = "Agustin";
