@@ -17,8 +17,7 @@ export default function VoteScreen({
         <div className="text-2xl text-center flex-1 flex justify-center items-end">
           Who is most likely to...
         </div>
-
-        <div className="text-center text-xl text-black flex justify-center items-center mx-14">
+        <div className="text-center flex-2 text-xl text-black flex justify-center items-center mx-14">
           {question}
         </div>
       </div>
