@@ -1,18 +1,20 @@
 import { Button } from "@/components/ui/button";
-import questions from "./Questions"
+import questions from "./questions";
+import random from "./random";
 
 export default function Home() {
-  const question = questions[0].text;
+  const randomizedQuestions = random(questions);
+  const question = randomizedQuestions[0].text;
   const player1 = "Agustin";
   const player2 = "Amy";
 
   return (
     <div className="text-pink-500 h-screen flex flex-col">
       <div className="flex-1 flex flex-col">
-        <div className="text-2xl flex-1 flex justify-center items-end">
+        <div className="text-2xl text-center flex-1 flex justify-center items-end">
           Who is most likely to...
         </div>
-        <div className="flex-2 text-xl text-black flex justify-center items-center">
+        <div className="text-center flex-2 text-xl text-black flex justify-center items-center mx-14">
           {question}
         </div>
       </div>
